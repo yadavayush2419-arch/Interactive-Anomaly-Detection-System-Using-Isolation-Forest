@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Isolation Forest | Anomaly Detection Studio</title>
+  <script src="https://cdn.plot.ly/plotly-2.35.2.min.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+<div class="app-shell">
+  <aside class="sidebar">
+    <div class="brand"><div class="brand-mark">IF</div><div><strong>Signal<span>Forest</span></strong><small>ANOMALY DETECTION</small></div></div>
+    <div class="side-label">WORKSPACE</div>
+    <div class="side-item active"><span>◈</span> Detection studio</div>
+    <div class="side-item"><span>▦</span> Dataset analysis</div>
+    <div class="side-note"><div class="pulse"></div><div><b>Model engine ready</b><small>Isolation Forest · scikit-learn</small></div></div>
+    <div class="sidebar-footer">A machine learning workspace<br><span>Built with Flask & Plotly.js</span></div>
+  </aside>
+
+  <main class="main">
+    <header class="topbar">
+      <div><div class="eyebrow">MACHINE LEARNING / UNSUPERVISED</div><h1>Anomaly detection studio</h1><p>Find unusual patterns in your data with Isolation Forest.</p></div>
+      <div class="top-status"><span class="status-dot"></span> SYSTEM ONLINE</div>
+    </header>
+
+    <section class="workspace-grid">
+      <section class="panel setup-panel">
+        <div class="panel-heading"><div><div class="eyebrow">01 / DATA SOURCE</div><h2>Configure your analysis</h2></div><span class="step-number">01</span></div>
+        <label class="field-label">Upload a CSV dataset</label>
+        <label class="upload-zone" for="fileInput" id="uploadZone">
+          <div class="upload-icon">↑</div><b>Drop your CSV file here</b><span>or <u>browse files</u> · up to 10 MB</span>
+          <small id="fileName">CSV format only</small>
+        </label>
+        <input type="file" id="fileInput" accept=".csv,text/csv" hidden>
+        <div class="or-divider"><span>OR TRY AN EXAMPLE</span></div>
+        <select id="sampleSelect" class="select-control">
+          <option value="sample_data.csv">Sample customer data</option>
+          <option value="fraud_data.csv">Synthetic transaction data</option>
+        </select>
+        <div class="section-divider"></div>
+        <div class="subheading"><div><div class="eyebrow">02 / MODEL SETTINGS</div><h3>Fine-tune the model</h3></div><span class="info">i</span></div>
+        <div class="control-block">
+          <div class="control-title"><label for="contamination">Contamination</label><output id="contaminationValue">0.05</output></div>
+          <input type="range" id="contamination" min="0.01" max="0.20" step="0.01" value="0.05">
+          <div class="range-ends"><span>0.01 · Fewer outliers</span><span>0.20 · More outliers</span></div>
+          <p class="help-text">Expected proportion of anomalies in the dataset.</p>
+        </div>
+        <div class="control-block">
+          <div class="control-title"><label for="estimators">Number of estimators</label><output id="estimatorsValue">200</output></div>
+          <input type="range" id="estimators" min="50" max="1000" step="50" value="200">
+          <div class="range-ends"><span>50 · Faster</span><span>1000 · More trees</span></div>
+          <p class="help-text">Number of isolation trees used by the model.</p>
+        </div>
+        <div class="feature-selects">
+          <div><label class="field-label" for="xFeature">X-axis feature</label><select id="xFeature" class="select-control" disabled><option>Auto selected</option></select></div>
+          <div><label class="field-label" for="yFeature">Y-axis feature</label><select id="yFeature" class="select-control" disabled><option>Auto selected</option></select></div>
+        </div>
+        <button id="runButton" class="primary-button"><span>✦</span> Run anomaly detection <span class="button-arrow">→</span></button>
+        <div id="message" class="message" role="status"></div>
+      </section>
+
+      <section class="results-column">
+        <div class="metrics-grid">
+          <article class="metric-card"><div class="metric-top"><span>TOTAL RECORDS</span><span class="metric-icon">▤</span></div><strong id="totalMetric">—</strong><small>Rows analyzed</small></article>
+          <article class="metric-card anomaly-metric"><div class="metric-top"><span>ANOMALIES</span><span class="metric-icon red">⌁</span></div><strong id="anomalyMetric">—</strong><small id="anomalyRate">Detected outliers</small></article>
+          <article class="metric-card"><div class="metric-top"><span>NORMAL RECORDS</span><span class="metric-icon green">✓</span></div><strong id="normalMetric">—</strong><small>Within expected pattern</small></article>
+        </div>
+        <section class="panel chart-panel">
+          <div class="panel-heading"><div><div class="eyebrow">03 / VISUAL EXPLORATION</div><h2>Detection map</h2><p class="panel-description">Explore normal records and detected anomalies.</p></div><div class="legend"><span><i class="legend-dot normal-dot"></i>Normal</span><span><i class="legend-dot anomaly-dot"></i>Anomaly</span></div></div>
+          <div id="chart" class="chart-placeholder"><div class="empty-graphic">✧</div><b>Your data visualization will appear here</b><span>Upload a dataset or select an example to get started.</span></div>
+          <div class="chart-foot"><span id="chartCaption">Waiting for dataset</span><span>Hover over points to inspect records</span></div>
+        </section>
+        <section class="panel table-panel">
+          <div class="panel-heading"><div><div class="eyebrow">04 / RECORD INSPECTION</div><h2>Detection results</h2><p class="panel-description">Review anomaly labels and model scores.</p></div><button id="downloadButton" class="secondary-button" disabled>↓ Export CSV</button></div>
+          <div class="table-wrap"><table><thead id="tableHead"><tr><th>Run detection to view results</th></tr></thead><tbody id="tableBody"><tr><td class="empty-cell">No results yet</td></tr></tbody></table></div>
+          <div class="table-footer" id="tableFooter">Showing 0 records</div>
+        </section>
+      </section>
+    </section>
+    <footer>SignalForest <span>·</span> Isolation Forest anomaly detection <span class="footer-right">Results are based on the selected features and model settings.</span></footer>
+  </main>
+</div>
+<script src="{{ url_for('static', filename='js/dashboard.js') }}"></script>
+</body>
+</html>
